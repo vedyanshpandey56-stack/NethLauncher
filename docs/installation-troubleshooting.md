@@ -22,7 +22,7 @@ Download `SHA256SUMS.txt` from the same release as the installer. In the downloa
 | macOS (Terminal) | `shasum -a 256 './PACKAGE_FILENAME'` |
 | Linux (Terminal) | `sha256sum './PACKAGE_FILENAME'` |
 
-Compare the result with the entry for that exact filename in `SHA256SUMS.txt`. If the hashes differ, download the package again from [GitHub Releases](https://github.com/liwwyy/OneForAllLauncher/releases) and check it before opening it.
+Compare the result with the entry for that exact filename in `SHA256SUMS.txt`. If the hashes differ, download the package again from [GitHub Releases](https://github.com/OneForAllLauncher/OneForAllLauncher/releases) and check it before opening it.
 
 ## Windows: SmartScreen / Windows protected your PC
 
@@ -88,7 +88,7 @@ collect the error:
 ```
 
 Report the release version, asset filename, macOS version, Intel/Apple Silicon
-chip and exact error in [a fork issue](https://github.com/liwwyy/OneForAllLauncher/issues).
+chip and exact error in [a fork issue](https://github.com/OneForAllLauncher/OneForAllLauncher/issues).
 Messages such as **Bad CPU type**, **requires a newer version of macOS**, or a
 `dyld` missing-symbol error indicate compatibility problems. Include sanitized
 terminal output; remove account names, tokens and personal paths. A correct
@@ -128,7 +128,7 @@ select **OneClient folder** again in Settings to use its actual library.
 
 GitHub release tags use the `oneforall-` prefix. See the [fork changelog](../FORK_CHANGELOG.md) for the upstream version used by each release.
 
-Pushes to `main` automatically build and publish the workspace version when its release/tag does not already exist. Existing versions are skipped; the release workflow can also be started manually. Check [release build results](https://github.com/liwwyy/OneForAllLauncher/actions/workflows/oneclient_release.yml) for package availability and failures.
+Pushes to `main` automatically build and publish the workspace version when its release/tag does not already exist. Existing versions are skipped; the release workflow can also be started manually. Check [release build results](https://github.com/OneForAllLauncher/OneForAllLauncher/actions/workflows/oneclient_release.yml) for package availability and failures.
 
 Setup shows **automatic updates selected by default**. Press **Enter** or **Next** to confirm it, or select **Update manually** to opt out. Viewing the page alone does not enable updates, and existing installations retain their saved preference. Change this later in **Settings → Launcher → Updates**. Opting out disables background update checks. The **Check for updates** button works with either setting and asks before installing an available update.
 
@@ -139,6 +139,6 @@ On Windows on ARM, choose the ARM64 installer for a fresh install. An emulated x
 Upgrades use the existing fork data directory, including a previously selected custom data location, so accounts, settings and installed instances remain available. The fork keeps separate installation and launch identities from upstream OneClient so both can be installed and run on the same machine.
 
 > [!IMPORTANT]
-> **Upgrading from 2.6.9 or earlier?** Install 2.6.10 or newer manually once from [GitHub Releases](https://github.com/liwwyy/OneForAllLauncher/releases/latest). Those older versions have their updater disabled and cannot automatically install this first updater-enabled release.
+> **Upgrading from 2.6.9 or earlier?** Install 2.6.10 or newer manually once from [GitHub Releases](https://github.com/OneForAllLauncher/OneForAllLauncher/releases/latest). Those older versions have their updater disabled and cannot automatically install this first updater-enabled release.
 
 [Return to installation](../README.md#installation).

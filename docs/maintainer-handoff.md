@@ -34,7 +34,7 @@ The fork published 2.14.0 on 2026-12-01 from
 `oneclient-2.14.0` at `cea024b201db2f9a16346173c3504cdbfc2692f2`.
 The release includes the updated AppImage. The Nix updater pinned it in
 `aaa7cb52`.
-[GitHub release](https://github.com/liwwyy/OneForAllLauncher/releases/tag/oneforall-2.14.0) · [Nix recipe](../nix/package.nix)
+[GitHub release](https://github.com/OneForAllLauncher/OneForAllLauncher/releases/tag/oneforall-2.14.0) · [Nix recipe](../nix/package.nix)
 
 Upstream owns account-file permissions, launch-log redaction and browser
 sign-in translations. The fork retains its existing account serialization,

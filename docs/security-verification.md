@@ -28,7 +28,7 @@ checks; no independent audit or build attestation is claimed.
    reviewed commit in a public workflow, retain build logs and checksums, and add
    attestations for the final distributed files. GitHub provides attestations for
    public repositories on its free plan. Users can verify the artifact with
-   `gh attestation verify FILE --repo liwwyy/OneForAllLauncher` once attestations
+   `gh attestation verify FILE --repo OneForAllLauncher/OneForAllLauncher` once attestations
    are actually published. This establishes build provenance, not that the source
    is harmless. Check that the attested source commit and release workflow match
    the reviewed release. [Official instructions](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
@@ -66,13 +66,13 @@ so these scans do not replace compilation or the agent's runtime tests.
 [Default setup](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/configure-code-scanning/configure-code-scanning),
 [configuration options](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/manage-your-configuration/edit-default-setup).
 
-The [initial setup run](https://github.com/liwwyy/OneForAllLauncher/actions/runs/42659907902)
+The [initial setup run](https://github.com/OneForAllLauncher/OneForAllLauncher/actions/runs/42659907902)
 completed successfully for all four languages on published `main` at
 `71699a140a820538335f67924961973c501eec41`. It reported **260 open alerts**
 (245 Rust, 3 Java, 11 Python and 1 Actions). These findings remain untriaged;
 a successful analysis job does not mean the code has no vulnerabilities.
 That run predates the `rewrite/2.10.0` changes and does not cover them. A push of
-the rewrite to `main` triggers its own analysis. Check the [code-scanning results](https://github.com/liwwyy/OneForAllLauncher/security/code-scanning)
+the rewrite to `main` triggers its own analysis. Check the [code-scanning results](https://github.com/OneForAllLauncher/OneForAllLauncher/security/code-scanning)
 and the analyzed commit before citing a result for a release.
 
 GitHub manages the analysis workflow; no `.github/workflows/codeql.yml` is needed.

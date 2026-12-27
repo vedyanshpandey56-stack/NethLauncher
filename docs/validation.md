@@ -737,7 +737,7 @@ build attestation has been added.
 
 Enabled GitHub's managed default setup with the Extended query suite, standard
 hosted runners and remote/local sources where supported. The
-[initial setup run](https://github.com/liwwyy/OneForAllLauncher/actions/runs/42659907902)
+[initial setup run](https://github.com/OneForAllLauncher/OneForAllLauncher/actions/runs/42659907902)
 includes Rust, Java/Kotlin, Python and GitHub Actions. It analyzes the published
 `main` commit `71699a140a820538335f67924961973c501eec41`, not the rewritten
 checkout. At setup time, no source commit, tag or release had been pushed. The

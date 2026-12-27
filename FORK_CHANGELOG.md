@@ -113,5 +113,5 @@
 - Restore upstream artwork, use theme-aware account icons, and retain fork storage, installation, protocol and signed updater identities for upgrades and side-by-side use.
 - Limit fork contributions to offline accounts, Ely.by and custom authentication support. Follow upstream stable releases, usually within a day after validation.
 
-Windows installers and macOS bundles are not OS-signed/notarized; signed updater packages retain the fork's existing verification identity. See [installation guidance](https://github.com/liwwyy/OneForAllLauncher/blob/main/docs/installation-troubleshooting.md).
-Older release notes remain in [GitHub Releases](https://github.com/liwwyy/OneForAllLauncher/releases).
+Windows installers and macOS bundles are not OS-signed/notarized; signed updater packages retain the fork's existing verification identity. See [installation guidance](https://github.com/OneForAllLauncher/OneForAllLauncher/blob/main/docs/installation-troubleshooting.md).
+Older release notes remain in [GitHub Releases](https://github.com/OneForAllLauncher/OneForAllLauncher/releases).
