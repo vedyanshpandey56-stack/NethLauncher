@@ -81,4 +81,3 @@ Output is under `target/release/`. `NO_STRIP=1` avoids linuxdeploy's older strip
 See [the release workflow](../.github/workflows/oneclient_release.yml) for Windows NSIS runtime bundling, macOS app/DMG packages, and Linux RPM packaging. Both local Cargo builds and release/nightly CI compile the [offline skin and cape hook](../distribution/offline-skin/README.md) from source.
 
 Publishing updater-enabled releases requires the repository secrets `CARGO_PACKAGER_SIGN_PRIVATE_KEY` and `CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD`. The workflow signs final update packages and attaches their `.sig` files plus `latest.json` to the release. Only the public verification key at `packages/oneclient_app/assets/updater.pub` belongs in Git; keep an encrypted backup of the private signing key and its password, and preserve this signing identity so installed launchers can verify future releases. These secrets are not needed for building the launcher locally.
-
