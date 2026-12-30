@@ -111,13 +111,6 @@ pub type AuthResult<T> = Result<T, AuthError>;
 
 #[derive(Debug, thiserror::Error)]
 pub enum AuthError {
-    #[error("{0}")]
-    AccountProxy(&'static str),
-
-    #[error(transparent)]
-    Custom(#[from] crate::custom::CustomAuthError),
-    #[error(transparent)]
-    Elyby(#[from] crate::elyby::ElybyAuthError),
     #[error(transparent)]
     Minecraft(#[from] MinecraftAuthError),
 
@@ -143,44 +136,9 @@ pub enum AuthError {
     )]
     SessionExpired { username: String },
 
-    #[error(
-        "Your OneForAll sign-in for {username} has expired. Sign in again in Settings > Accounts."
-    )]
-    OneForAllSessionExpired { username: String },
-
-    #[error("Enter a Minecraft Java access token or a valid session ID.")]
-    InvalidMinecraftToken,
-
-    #[error("The refresh token requires the authorized Microsoft client ID.")]
-    MinecraftTokenClient,
-
-    #[error(
-        "This refresh token is already saved on another account. Use that account or import only its access token."
-    )]
-    MinecraftTokenRefreshInUse,
-
-    #[error(
-        "Minecraft Services rejected the token. Replace it in Settings > Accounts or switch accounts."
-    )]
-    MinecraftTokenRejected,
-
-    #[error("This token has no Minecraft Java profile.")]
-    MinecraftTokenNoProfile,
-
-    #[error("Minecraft Services could not verify the token right now. Try again shortly.")]
-    MinecraftTokenUnavailable,
-
-    #[error("This token belongs to a different Minecraft profile.")]
-    MinecraftTokenProfileMismatch,
-
     #[error("account {0} is not registered")]
     AccountNotFound(uuid::Uuid),
 
     #[error("account already exists for username {username:?}")]
     DuplicateUsername { username: String },
-
-    #[error(
-        "This profile UUID is already used by another account provider. Remove that account before adding this one."
-    )]
-    AccountProviderConflict,
 }
