@@ -1,0 +1,34 @@
+name: Build NethClient
+on: workflow_dispatch
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Get my files
+        uses: actions/checkout@v4
+        with:
+          path: mine
+      - name: Get original OneLauncher
+        uses: actions/checkout@v4
+        with:
+          repository: Polyfrost/OneLauncher
+          path: src
+      - name: Apply NethClient files
+        run: 7z x -y mine/NethClient-launcher-files.zip -osrc
+      - name: Red theme
+        shell: bash
+        run: |
+          f=src/packages/oneclient_app/src/theme/colors.rs
+          sed -i 's/ACCENT\.get()\.unwrap_or_else(|| palette()\.accent\.rgb())/(255, 31, 46)/' "$f"
+          grep -q "(255, 31, 46)" "$f"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p oneclient_app
+        working-directory: src
+      - name: Rename exe
+        shell: bash
+        run: cp src/target/release/oneclient_app.exe NethClient.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NethClient-windows
+          path: NethClient.exe
