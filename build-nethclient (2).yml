@@ -1,0 +1,74 @@
+name: Build NethClient
+on: workflow_dispatch
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Get my files
+        uses: actions/checkout@v4
+        with:
+          path: mine
+      - name: Get original OneLauncher
+        uses: actions/checkout@v4
+        with:
+          repository: Polyfrost/OneLauncher
+          path: src
+      - name: Apply NethClient files
+        run: 7z x -y mine/NethClient-launcher-files.zip -osrc
+      - name: NethClient colours
+        shell: python
+        run: |
+          import glob, json
+          colours = {"light": False, "page": "#07070A", "page_elevated": "#0A090D",
+                     "card": "#0F0D12", "component": "#1A1115", "border": "#25171B",
+                     "text": "#F3E9EA", "text_secondary": "#8D7A7D", "accent": "#FF1F2E"}
+          files = glob.glob("src/packages/oneclient_app/assets/themes/*.json")
+          assert files
+          for p in files:
+              theme = json.load(open(p, encoding="utf-8"))
+              theme["colors"].update(colours)
+              json.dump(theme, open(p, "w", encoding="utf-8"), indent=2)
+      - name: Startup sound
+        shell: python
+        run: |
+          p = "src/packages/oneclient_app/src/main.rs"
+          s = open(p, encoding="utf-8").read()
+          call = "launch(launch_config);"
+          assert s.count(call) == 1
+          s = s.replace(call, "neth_startup_sound();\n    " + call)
+          s += r"""
+          fn neth_startup_sound() {
+              #[cfg(windows)]
+              {
+                  use std::os::windows::ffi::OsStrExt;
+                  #[link(name = "winmm")]
+                  unsafe extern "system" {
+                      fn PlaySoundW(name: *const u16, module: *const u8, flags: u32) -> i32;
+                  }
+                  let Ok(exe) = std::env::current_exe() else { return };
+                  let path = exe.with_file_name("startup.wav");
+                  if !path.exists() {
+                      return;
+                  }
+                  let wide: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+                  // SND_FILENAME | SND_ASYNC | SND_NODEFAULT
+                  unsafe { PlaySoundW(wide.as_ptr(), std::ptr::null(), 0x0002_0003) };
+              }
+          }
+          """
+          open(p, "w", encoding="utf-8").write(s)
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src
+          cache-on-failure: true
+      - run: cargo build --release -p oneclient_app
+        working-directory: src
+      - name: Rename exe
+        shell: bash
+        run: cp src/target/release/oneclient_app.exe NethClient.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NethClient-windows
+          path: NethClient.exe
