@@ -1,8 +1,8 @@
 use freya::prelude::*;
+use oneclient_auth::MinecraftAccount;
 
 use crate::components::{
-    Avatar, Button, Icon, IconType, use_custom_login, use_elyby_login, use_microsoft_login,
-    use_minecraft_token_login, use_offline_login,
+    Avatar, Button, Icon, IconType, use_microsoft_login, use_offline_login,
 };
 use crate::hooks::{try_default_account, use_current_account};
 use crate::i18n::t;
@@ -19,80 +19,31 @@ impl Component for OnboardingAccount {
     fn render(&self) -> impl IntoElement {
         let account_query = use_current_account();
         let msa = use_microsoft_login();
-        let oneforall = use_custom_login();
         let offline = use_offline_login();
-        let elyby = use_elyby_login();
-        let custom = use_custom_login();
-        let minecraft_token = use_minecraft_token_login();
 
         let account = try_default_account(&account_query);
-        let has_account = account.is_some();
 
         let content = rect()
             .vertical()
             .width(Size::fill())
-            .spacing(16.)
+            .spacing(24.)
             .child(step_heading(
                 t("oneclient.onboarding.account.title"),
-                t("fork.onboarding.account.subtitle"),
+                t("oneclient.onboarding.account.subtitle"),
             ))
-            .maybe_child(account.as_ref().map(|account| {
-                crate::components::account_preview(
-                    account.username.clone(),
-                    account.game_id(),
-                    Avatar::new(account.skin_profile_key()),
-                )
-                .into_element()
-            }))
-            .child(sign_in_card(msa.pending, msa.error.clone(), {
-                let msa = msa.clone();
-                move |_| msa.start()
-            }))
-            .child(
-                oneforall
-                    .labeled_oneforall_button(22., t("fork.account.oneforall.add"))
-                    .large()
-                    .width(Size::fill()),
-            )
-            .child(
-                Button::new()
-                    .secondary()
-                    .large()
-                    .width(Size::fill())
-                    .on_press({
-                        let offline = offline.clone();
-                        move |_| offline.open()
-                    })
-                    .child(Icon::new(IconType::Offline).size(22.))
-                    .text(t("fork.account.offline.add_long")),
-            )
-            .child(
-                Button::new()
-                    .secondary()
-                    .large()
-                    .width(Size::fill())
-                    .enabled(!elyby.pending)
-                    .on_press({
-                        let elyby = elyby.clone();
-                        move |_| elyby.start()
-                    })
-                    .child(Icon::new(IconType::Elyby).size(22.))
-                    .text(t("fork.account.elyby.add_long")),
-            )
-            .child(
-                Button::new()
-                    .secondary()
-                    .large()
-                    .width(Size::fill())
-                    .on_press({
-                        let custom = custom.clone();
-                        move |_| custom.open()
-                    })
-                    .child(Icon::new(IconType::CodeSnippet02).size(22.))
-                    .text(t("fork.account.custom.add_long")),
-            )
-            .child(minecraft_token.add_button(22.).large().width(Size::fill()))
-            .maybe_child(elyby.error.clone().map(|error| label().text(error).font_size(12.).color(colors::danger()).into_element()))
+            .child(match &account {
+                Some(account) => account_preview(account).into_element(),
+                None => {
+                    let start = msa.clone();
+                    sign_in_card(
+                        msa.pending,
+                        msa.error.clone(),
+                        move |_| start.start(),
+                        move |_| offline.open(),
+                    )
+                    .into_element()
+                }
+            })
             .into_element();
 
         let page = onboarding_page(
@@ -101,7 +52,8 @@ impl Component for OnboardingAccount {
             onboarding_nav(
                 Some(Route::OnboardingLanguage {}),
                 Route::OnboardingBundlePicker {},
-                has_account,
+                // Optional, offline play needs no Microsoft account
+                true,
             ),
         );
 
@@ -109,38 +61,83 @@ impl Component for OnboardingAccount {
             .width(Size::fill())
             .height(Size::fill())
             .child(page)
-            .maybe_child(msa.popup())
-            .maybe_child(oneforall.popup())
             .maybe_child(offline.popup())
-            .maybe_child(elyby.popup())
-            .maybe_child(custom.popup())
-            .maybe_child(minecraft_token.popup())
+            .maybe_child(msa.popup())
     }
+}
+
+fn account_preview(account: &MinecraftAccount) -> impl IntoElement {
+    rect()
+        .horizontal()
+        .width(Size::fill())
+        .spacing(24.)
+        .child(
+            rect()
+                .horizontal()
+                .spacing(12.)
+                .cross_align(Alignment::Center)
+                .child(
+                    Avatar::new(account.id.to_string())
+                        .width(Size::px(48.))
+                        .height(Size::px(48.)),
+                )
+                .child(
+                    rect()
+                        .vertical()
+                        .spacing(4.)
+                        .child(
+                            label()
+                                .text(account.username.clone())
+                                .font_size(text_size(16.))
+                                .font_weight(FontWeight::SEMI_BOLD)
+                                .color(colors::fg_primary()),
+                        )
+                        .child(
+                            label()
+                                .text(account.id.to_string())
+                                .font_size(text_size(12.))
+                                .color(colors::fg_secondary()),
+                        ),
+                ),
+        )
+        .into_element()
 }
 
 fn sign_in_card(
     pending: bool,
     error: Option<String>,
     on_add: impl FnMut(Event<PressEventData>) + 'static,
+    on_add_offline: impl FnMut(Event<PressEventData>) + 'static,
 ) -> impl IntoElement {
     rect()
         .vertical()
         .spacing(12.)
-        .width(Size::fill())
         .cross_align(Alignment::Start)
         .child(
-            Button::new()
-                .primary()
-                .large()
-                .width(Size::fill())
-                .enabled(!pending)
-                .on_press(on_add)
-                .child(Icon::new(IconType::Globe01).size(22.))
-                .text(if pending {
-                    t("oneclient.onboarding.account.signing_in")
-                } else {
-                    t("oneclient.onboarding.account.add")
-                }),
+            rect()
+                .horizontal()
+                .spacing(8.)
+                .child(
+                    Button::new()
+                        .primary()
+                        .large()
+                        .enabled(!pending)
+                        .on_press(on_add)
+                        .child(Icon::new(IconType::Globe01).size(16.))
+                        .text(if pending {
+                            t("oneclient.onboarding.account.signing_in")
+                        } else {
+                            t("oneclient.onboarding.account.add")
+                        }),
+                )
+                .child(
+                    Button::new()
+                        .secondary()
+                        .large()
+                        .on_press(on_add_offline)
+                        .child(Icon::new(IconType::Plus).size(16.))
+                        .text(t("oneclient.settings.accounts.offline.title")),
+                ),
         )
         .maybe_child(error.map(|message| {
             rect()
