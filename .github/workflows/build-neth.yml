@@ -13,6 +13,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Polyfrost/OneLauncher
+          ref: 3e4040904dd6313ffccbeaeb4be824088ca6c21a
           path: src
       - name: Apply NethClient files
         run: 7z x -y mine/NethClient-launcher-files.zip -osrc
@@ -20,8 +21,14 @@ jobs:
         shell: bash
         run: |
           f=src/packages/oneclient_app/src/theme/colors.rs
-          sed -i 's/ACCENT\.get()\.unwrap_or_else(|| palette()\.accent\.rgb())/(255, 31, 46)/' "$f"
-          grep -q "(255, 31, 46)" "$f"
+          sed -i 's/ACCENT\.get()\.unwrap_or_else(|| palette()\.accent\.rgb())/(176, 16, 26)/' "$f"
+          grep -q "(176, 16, 26)" "$f"
+      - name: Darker red logo
+        shell: bash
+        run: |
+          cd src/packages/oneclient_app/assets
+          sed -i 's/#f0141c/#b0101a/g' logo.svg icons/icon-logo.svg icons/pixel/icon-logo.svg
+          grep -q "#b0101a" logo.svg
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build --release -p oneclient_app
         working-directory: src
